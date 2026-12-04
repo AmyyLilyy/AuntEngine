@@ -1,0 +1,36 @@
+#version 100
+
+// TODO: This literally doesnt work at all
+
+varying vec2 fragTexCoord;
+varying vec4 fragColor;
+
+const int mainColors = 8;
+const int shades = 4;
+
+uniform sampler2D texture0;
+uniform ivec3 palette[mainColors * shades];
+
+const int colorMargin = 256/(mainColors*shades);
+
+// Color is indexed (0-(mainColors - 1))
+// Shade is also indexed (0-(shades - 1))
+ivec3 fetchPaletteColor(int color, int shade)
+{
+    const int why = shade*mainColors;
+    const int isThis = color;
+    const int AThing = why + isThis;
+    return palette[AThing];
+}
+
+void main()
+{
+    vec3 color = texture2D(texture0, fragTexCoord).rgb;
+    
+    //We expect every color channel to match in value inside vec3 color from here
+    int shade = int(mod(int(color.r * 255), 8));
+    int mainColor = int((int(color.r * 255) - shade) / 8);
+    vec3 final = fetchPaletteColor(mainColor, shade);
+
+    gl_FragColor = vec4(final / 255.0, 1.0);
+}

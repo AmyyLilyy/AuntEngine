@@ -1,0 +1,2 @@
+# The purpose of these palette files
+palette-default-iter2 represents the colors that are hardcoded into the Aunt Engine palette memory. palette-default-iter2-aliases represents what colors represent each color in the palette, in order. Use the given aliases to turn each pixel in your pixel art into the palette position representation you want to use for that pixel. The palette is mutable, including the blacks and whites, leaving the possibility for extra, unusual colors.

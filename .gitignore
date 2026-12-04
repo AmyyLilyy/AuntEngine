@@ -1,0 +1,10 @@
+.cache/
+build/
+build_windows/
+build_web/
+auntengine
+auntengine.exe
+auntengine.js
+auntengine.html
+auntengine.data
+auntengine.wasm

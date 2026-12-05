@@ -18,8 +18,11 @@
 #include "GameObject.h"
 #include "SpacialComponent.h"
 #include "TextureComponent.h"
+#include "PhysicsComponent.h"
 #include "box2d/box2d.h"
+#include "box2d/collision.h"
 #include "box2d/id.h"
+#include "box2d/math_functions.h"
 #include "box2d/types.h"
 #include "raylib.h"
 
@@ -71,20 +74,51 @@ int main()
 
     paletteShader = AuntEngine::LoadFragmentShader("apply-palette.frag");
 
+    //b2SetLengthUnitsPerMeter(PPM);
     world = b2DefaultWorldDef();
-    // Earth's gravitational constant, change it if you'd like
-    world.gravity = (b2Vec2){0.0f, -9.8f};
+    // Earth's gravitational constant, with my magical number multiplying it because why not, change it if you'd like
+    world.gravity = (b2Vec2){0.0f, 9.8f*PPM};
     worldID = b2CreateWorld(&world);
 
     AuntPalette::SetPaletteArrayLocation(GetShaderLocation(paletteShader, "palette"));
 
     GameObject testObj = GameObject();
-    SpacialComponent spacial = SpacialComponent(testObj, Vector2{10,10}, 0.0f, Vector2{16,16});
+    SpacialComponent spacial = SpacialComponent(testObj, Vector2{0,30}, 0.0f, Vector2{16,16});
     testObj.GiveComponent(spacial);
-    TextureComponent textureComponent = TextureComponent(testObj, "testtexture.png", false);
+    TextureComponent textureComponent = TextureComponent(testObj, "testtexture.png");
     testObj.GiveComponent(textureComponent);
 
+    b2BodyDef bodyDef = b2DefaultBodyDef();
+    bodyDef.type = b2_dynamicBody;
+    bodyDef.position = (b2Pos){spacial.GetPosition().x, spacial.GetPosition().y};
+    b2BodyId bodyId = b2CreateBody(worldID, &bodyDef);
+    PhysicsComponent physics = PhysicsComponent(testObj, bodyId);
+    testObj.GiveComponent(physics);
+    b2Polygon dynamicBox = b2MakeBox((textureComponent.GetTexture().width * spacial.GetScale().x)/2.0f, (textureComponent.GetTexture().height*spacial.GetScale().y)/2.0f);
+    b2ShapeDef shapeDef = b2DefaultShapeDef();
+    shapeDef.density = 1.0f;
+    shapeDef.material.friction = 0.3f;
+    b2CreatePolygonShape(bodyId, &shapeDef, &dynamicBox);
+
     GameManager::AddObject(testObj);
+
+    GameObject testObj2 = GameObject();
+    SpacialComponent spacial2 = SpacialComponent(testObj2, Vector2{10,215}, 0.0f, Vector2{16,16});
+    testObj2.GiveComponent(spacial2);
+    TextureComponent textureComponent2 = TextureComponent(testObj2, "testtexture.png");
+    testObj2.GiveComponent(textureComponent2);
+
+    b2BodyDef bodyDef2 = b2DefaultBodyDef();
+    bodyDef2.type = b2_staticBody;
+    bodyDef2.position = (b2Pos){spacial2.GetPosition().x, spacial2.GetPosition().y};
+    b2BodyId bodyId2 = b2CreateBody(worldID, &bodyDef2);
+    PhysicsComponent physics2 = PhysicsComponent(testObj2, bodyId2);
+    testObj2.GiveComponent(physics2);
+    b2Polygon dynamicBox2 = b2MakeBox((textureComponent2.GetTexture().width * spacial2.GetScale().x)/2.0f, (textureComponent2.GetTexture().height*spacial2.GetScale().y)/2.0f);
+    b2ShapeDef shapeDef2 = b2DefaultShapeDef();
+    b2CreatePolygonShape(bodyId2, &shapeDef2, &dynamicBox2);
+
+    GameManager::AddObject(testObj2);
 
 #if defined(PLATFORM_WEB)
     emscripten_set_main_loop(UpdateDrawFrame, 0, 1);
@@ -104,6 +138,7 @@ int main()
     CloseWindow();        // Close window and OpenGL context
     UnloadRenderTexture(gameTexture);
     UnloadShader(paletteShader);
+    b2DestroyWorld(worldID);
     //--------------------------------------------------------------------------------------
 
     return 0;

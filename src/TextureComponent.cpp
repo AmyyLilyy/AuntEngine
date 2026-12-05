@@ -5,30 +5,18 @@
 #include <raylib.h>
 #include <string>
 
-TextureComponent::TextureComponent(GameObject &owner, std::string fileName) : TextureComponent(owner, fileName, true)
-{
-}
-
-TextureComponent::TextureComponent(GameObject &owner, std::string fileName, bool giveSpacialComponent) : Component(owner)
+TextureComponent::TextureComponent(GameObject &owner, std::string fileName) : Component(owner)
 {
     this->className = "TextureComponent";
     this->texture = AuntEngine::LoadTexture(fileName);
-    if (giveSpacialComponent)
+    SpacialComponent *spacial = (SpacialComponent *)owner.GetComponentByName("SpacialComponent");
+    if (spacial == nullptr)
     {
         this->spacialComponent = new SpacialComponent(owner);
         owner.GiveComponent(*(this->spacialComponent));
+        return;
     }
-    else {
-        SpacialComponent *spacial = (SpacialComponent *)owner.GetComponentByName("SpacialComponent");
-        if (spacial == nullptr)
-        {
-            this->spacialComponent = new SpacialComponent(owner);
-            owner.GiveComponent(*(this->spacialComponent));
-            return;
-        }
-        // TODO: This could be making a copy of the SpacialComponent, check if any modifications to the SpacialComponent isn't working.
-        this->spacialComponent = spacial;
-    }
+    this->spacialComponent = spacial;
 }
 
 Texture2D TextureComponent::GetTexture()

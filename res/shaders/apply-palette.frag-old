@@ -1,7 +1,5 @@
 #version 100
 
-// TODO: This literally doesnt work at all
-
 precision mediump float;
 
 varying vec2 fragTexCoord;

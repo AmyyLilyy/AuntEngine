@@ -61,6 +61,7 @@ int main()
     // Initialization
     //--------------------------------------------------------------------------------------
     InitWindow(GAME_WIDTH, GAME_HEIGHT, "Aunt Engine Game");
+    InitAudioDevice();
     ToggleFullscreen();
 
     camera = (Camera2D){};
@@ -134,6 +135,7 @@ int main()
 
     // De-Initialization
     //--------------------------------------------------------------------------------------
+    CloseAudioDevice();
     CloseWindow();        // Close window and OpenGL context
     UnloadRenderTexture(gameTexture);
     UnloadShader(paletteShader);

@@ -19,6 +19,11 @@ TextureComponent::TextureComponent(GameObject &owner, std::string fileName) : Co
     this->spacialComponent = spacial;
 }
 
+TextureComponent::~TextureComponent()
+{
+    UnloadTexture(this->texture);
+}
+
 Texture2D TextureComponent::GetTexture()
 {
     return texture;

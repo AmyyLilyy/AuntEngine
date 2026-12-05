@@ -22,7 +22,6 @@
 #include "box2d/box2d.h"
 #include "box2d/collision.h"
 #include "box2d/id.h"
-#include "box2d/math_functions.h"
 #include "box2d/types.h"
 #include "raylib.h"
 
@@ -74,7 +73,7 @@ int main()
 
     paletteShader = AuntEngine::LoadFragmentShader("apply-palette.frag");
 
-    //b2SetLengthUnitsPerMeter(PPM);
+    b2SetLengthUnitsPerMeter(PPM);
     world = b2DefaultWorldDef();
     // Earth's gravitational constant, with my magical number multiplying it because why not, change it if you'd like
     world.gravity = (b2Vec2){0.0f, 9.8f*PPM};
@@ -83,7 +82,7 @@ int main()
     AuntPalette::SetPaletteArrayLocation(GetShaderLocation(paletteShader, "palette"));
 
     GameObject testObj = GameObject();
-    SpacialComponent spacial = SpacialComponent(testObj, Vector2{0,30}, 0.0f, Vector2{16,16});
+    SpacialComponent spacial = SpacialComponent(testObj, Vector2{80,30}, 0.0f, Vector2{16,16});
     testObj.GiveComponent(spacial);
     TextureComponent textureComponent = TextureComponent(testObj, "testtexture.png");
     testObj.GiveComponent(textureComponent);
